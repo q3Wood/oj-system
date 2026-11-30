@@ -51,31 +51,29 @@
         <router-view />
       </div>
 
-      <!-- 全站底部页脚：工信部 ICP 主体备案号（广东省规范） -->
-      <footer class="site-footer">
-        <span>Copyright © 2026 Core OJ</span>
-        <span class="footer-divider">|</span>
-        <a
-          href="https://beian.miit.gov.cn/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="beian-link"
-        >
-          粤ICP备2026192995号
-        </a>
-        <!-- 后续公安联网备案通过后，可在此取消注释并替换为公安备案图标和编号 -->
-        <!--
-        <span class="footer-divider">|</span>
-        <a
-          href="https://beian.mps.gov.cn/#/query/webSearch"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="beian-link"
-        >
-          粤公网安备 4401XXXXXXXXXX号
-        </a>
-        -->
-      </footer>
+      <!-- 全站底部页脚：工信部 ICP 主体备案号 + 公安联网备案号 -->
+    <footer class="site-footer">
+      <span>Copyright © 2026 Core OJ</span>
+      <span class="footer-divider">|</span>
+      <a
+        href="https://beian.miit.gov.cn/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="beian-link"
+      >
+        粤ICP备2026192995号
+      </a>
+      <span class="footer-divider">|</span>
+      <a
+        href="https://beian.mps.gov.cn/#/query/webSearch?code=44010602018009"
+        target="_blank"
+        rel="noreferrer"
+        class="beian-link mps-beian"
+      >
+        <img src="/beian.png" alt="公安备案图标" class="beian-icon" />
+        <span>粤公网安备44010602018009号</span>
+      </a>
+    </footer>
     </el-main>
   </el-container>
 </template>
@@ -136,6 +134,18 @@ onUnmounted(() => {
 
 <!-- 1. 全局基础样式：彻底干掉浏览器默认的 body 8px 边距和最外层双滚动条 -->
 <style>
+.mps-beian {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* 图标和文字之间的间距 */
+}
+
+.beian-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+
 html, body, #app {
   margin: 0;
   padding: 0;
