@@ -46,7 +46,7 @@ public class UserServiceImpl implements UserService {
     public void register(String username, String password) {
         // 本系统为自用，因此暂时限制注册人数最多为 5 个，防止被滥用
         Long userCount = userMapper.selectCount(null);
-        if (userCount >= 5) {
+        if (userCount >= 105) {
             throw new BusinessException("注册人数已达上限，如被邀请可通过邮箱：227604656@qq.com 联系管理员！");
         }
 

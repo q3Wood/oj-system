@@ -39,6 +39,7 @@ public class JudgeQueueConsumer {
     @Autowired
     private JudgeService judgeService;
 
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     // 限制最大同时跑 2 个评测，保护 CPU
