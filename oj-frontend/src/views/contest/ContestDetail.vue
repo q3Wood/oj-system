@@ -232,13 +232,25 @@ const isAdmin = computed(() => {
 const countdownStr = ref('00:00:00')
 let countdownTimer: ReturnType<typeof setInterval> | null = null
 
+const stopCountdown = () => {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
+}
+
 const fetchContestDetail = async () => {
   loading.value = true
   try {
     const data = await getContestDetailApi(contestId)
     contest.value = data
     isRegistered.value = !!data.isRegistered
-    startCountdown()
+    if (data.status === 'ENDED') {
+      stopCountdown()
+      countdownStr.value = '已结束'
+    } else {
+      startCountdown()
+    }
     if (data.status !== 'NOT_STARTED' || isAdmin.value) {
       fetchProblems()
     }
@@ -273,19 +285,35 @@ const handleRegister = async () => {
 }
 
 const startCountdown = () => {
-  if (countdownTimer) clearInterval(countdownTimer)
-  countdownTimer = setInterval(() => {
-    if (!contest.value) return
-    const now = Date.now()
+  stopCountdown()
+  if (!contest.value || contest.value.status === 'ENDED') return
+
+  const getRemainingMs = () => {
+    if (!contest.value) return 0
     const target =
       contest.value.status === 'NOT_STARTED'
         ? new Date(contest.value.startTime).getTime()
         : new Date(contest.value.endTime).getTime()
+    return target - Date.now()
+  }
 
-    const diff = target - now
+  const initialDiff = getRemainingMs()
+  countdownStr.value =
+    initialDiff > 0
+      ? formatSecondsToHms(initialDiff / 1000)
+      : contest.value.status === 'NOT_STARTED'
+        ? '已开赛'
+        : '已结束'
+
+  countdownTimer = setInterval(() => {
+    if (!contest.value || contest.value.status === 'ENDED') {
+      stopCountdown()
+      return
+    }
+    const diff = getRemainingMs()
     if (diff <= 0) {
       countdownStr.value = contest.value.status === 'NOT_STARTED' ? '已开赛' : '已结束'
-      if (countdownTimer) clearInterval(countdownTimer)
+      stopCountdown()
       fetchContestDetail()
       return
     }
@@ -372,7 +400,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (countdownTimer) clearInterval(countdownTimer)
+  stopCountdown()
 })
 </script>
 
