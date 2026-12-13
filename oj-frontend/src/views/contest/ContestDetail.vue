@@ -136,7 +136,7 @@
         <!-- Tab 3: ICPC 实时排行榜 -->
         <div v-show="activeTab === 'ranklist'" class="ranklist-section">
           <div class="rank-tools">
-            <span class="tip">榜单严格按 ICPC 赛制计算：AC 题数优先，同题数按总罚时升序排序 (每次非 CE 错题罚时 20 分钟)</span>
+            <span class="tip">榜单严格按 ICPC 赛制计算：AC 题数优先，同题数按总罚时升序排序 (精确到秒，每次非 CE 错题罚时 20 分钟)</span>
             <el-button size="small" :icon="Refresh" @click="fetchRanklist">刷新实时榜单</el-button>
           </div>
 
@@ -159,15 +159,15 @@
               </template>
             </el-table-column>
 
-            <el-table-column prop="totalPenalty" label="总罚时" width="110" align="center">
-              <template #default="{ row }">{{ row.totalPenalty }} m</template>
+            <el-table-column prop="totalPenaltySeconds" label="总罚时" width="120" align="center">
+              <template #default="{ row }">{{ formatRankDuration(row.totalPenaltySeconds, row.totalPenalty) }}</template>
             </el-table-column>
 
             <el-table-column
               v-for="p in problemList"
               :key="p.displayId"
               :label="p.displayId"
-              width="95"
+              width="105"
               align="center"
             >
               <template #default="{ row }">
@@ -176,7 +176,7 @@
                     <div class="cell-main">
                       +{{ row.problemResults[p.displayId].wrongTries > 0 ? row.problemResults[p.displayId].wrongTries : '' }}
                     </div>
-                    <div class="cell-sub">{{ row.problemResults[p.displayId].timeMin }}m</div>
+                    <div class="cell-sub">{{ formatRankDuration(row.problemResults[p.displayId].timeSec, row.problemResults[p.displayId].timeMin) }}</div>
                   </template>
                   <template v-else-if="row.problemResults?.[p.displayId]?.wrongTries > 0">
                     <div class="cell-failed">-{{ row.problemResults[p.displayId].wrongTries }}</div>
@@ -289,11 +289,20 @@ const startCountdown = () => {
       fetchContestDetail()
       return
     }
-    const h = Math.floor(diff / (1000 * 60 * 60))
-    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-    const s = Math.floor((diff % (1000 * 60)) / 1000)
-    countdownStr.value = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+    countdownStr.value = formatSecondsToHms(diff / 1000)
   }, 1000)
+}
+
+const formatSecondsToHms = (totalSeconds: number) => {
+  const sec = Math.max(0, Math.floor(totalSeconds))
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  const s = sec % 60
+  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+}
+
+const formatRankDuration = (totalSeconds?: number, fallbackMinutes = 0) => {
+  return formatSecondsToHms(totalSeconds ?? fallbackMinutes * 60)
 }
 
 const fetchProblems = async () => {

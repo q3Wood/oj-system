@@ -45,4 +45,6 @@ public final class JudgeConstants {
     // ==================== 比赛规则常量 ====================
     /** ICPC 赛制每道题首次 AC 前的单次非 CE 错误罚时 (分钟) */
     public static final long ICPC_PENALTY_MINUTES_PER_WRONG = 20L;
+    /** ICPC 赛制每道题首次 AC 前的单次非 CE 错误罚时 (秒) */
+    public static final long ICPC_PENALTY_SECONDS_PER_WRONG = ICPC_PENALTY_MINUTES_PER_WRONG * 60L;
 }

@@ -256,12 +256,14 @@ public class ContestServiceImpl implements ContestService {
 
             if (isAc) {
                 pResult.setSolved(true);
-                long timeMin = Math.max(0, Duration.between(contest.getStartTime(), sub.getCreatedAt()).toMinutes());
-                pResult.setTimeMin(timeMin);
+                long timeSec = Math.max(0, Duration.between(contest.getStartTime(), sub.getCreatedAt()).getSeconds());
+                pResult.setTimeSec(timeSec);
+                pResult.setTimeMin(timeSec / 60);
 
                 rankVO.setSolvedCount(rankVO.getSolvedCount() + 1);
-                long currentProblemPenalty = timeMin + (pResult.getWrongTries() * JudgeConstants.ICPC_PENALTY_MINUTES_PER_WRONG);
-                rankVO.setTotalPenalty(rankVO.getTotalPenalty() + currentProblemPenalty);
+                long currentProblemPenaltySec = timeSec + (pResult.getWrongTries() * JudgeConstants.ICPC_PENALTY_SECONDS_PER_WRONG);
+                rankVO.setTotalPenaltySeconds(rankVO.getTotalPenaltySeconds() + currentProblemPenaltySec);
+                rankVO.setTotalPenalty(rankVO.getTotalPenaltySeconds() / 60);
 
             } else if (!JudgeConstants.COMPILE_ERROR.equalsIgnoreCase(verdict) &&
                     !JudgeConstants.PENDING.equalsIgnoreCase(verdict) &&
@@ -275,8 +277,8 @@ public class ContestServiceImpl implements ContestService {
             if (!a.getSolvedCount().equals(b.getSolvedCount())) {
                 return b.getSolvedCount() - a.getSolvedCount();
             }
-            if (!a.getTotalPenalty().equals(b.getTotalPenalty())) {
-                return a.getTotalPenalty().compareTo(b.getTotalPenalty());
+            if (!a.getTotalPenaltySeconds().equals(b.getTotalPenaltySeconds())) {
+                return a.getTotalPenaltySeconds().compareTo(b.getTotalPenaltySeconds());
             }
             return a.getUserId().compareTo(b.getUserId());
         });

@@ -123,6 +123,7 @@ export interface ContestProblem {
 export interface ProblemResult {
   solved: boolean
   timeMin: number
+  timeSec?: number
   wrongTries: number
 }
 
@@ -133,6 +134,7 @@ export interface ContestRank {
   username: string
   solvedCount: number
   totalPenalty: number
+  totalPenaltySeconds?: number
   problemResults: Record<string, ProblemResult> // Key 为 "A", "B" 等
 }
 

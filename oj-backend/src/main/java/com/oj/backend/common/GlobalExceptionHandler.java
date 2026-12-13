@@ -6,6 +6,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.yaml.snakeyaml.constructor.DuplicateKeyException;
 
 @Slf4j
 @RestControllerAdvice
@@ -27,6 +28,13 @@ public class GlobalExceptionHandler {
         String message = fieldError != null ? fieldError.getDefaultMessage() : "请求参数不合法";
         log.warn("参数校验失败: {}", message);
         return Result.error(1, message);
+    }
+
+    // 3. 捕获 DuplicateKeyException（数据库唯一索引冲突异常）
+    @ExceptionHandler(DuplicateKeyException.class)
+    public Result<Void> handleDuplicateKeyException(DuplicateKeyException e) {
+        log.warn("数据库唯一索引冲突: {}", e.getMessage());
+        return Result.error(1, "数据已存在，请勿重复提交！");
     }
 
     // 3. 兜底捕获未知的系统异常
